@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "书签体检",
+  "description": "检测书签里的失效链接，列出问题项，一键清理并保留可还原的备份。",
+  "homepage_url": "https://hmilyld.com",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["bookmarks", "storage", "favicon"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "打开书签体检",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  }
+}

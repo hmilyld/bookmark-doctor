@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: 打包并发布
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate
+      - run: pnpm package
+
+      - name: 校验标签与 package.json 版本一致
+        run: |
+          node -e "const pkg = require('./package.json'); if ('v' + pkg.version !== process.env.GITHUB_REF_NAME) { console.error('标签和 package.json 版本不一致：' + process.env.GITHUB_REF_NAME + ' vs ' + pkg.version); process.exit(1); }"
+
+      - name: 从 CHANGELOG 生成发布说明
+        run: node tools/changelog.mjs "${GITHUB_REF_NAME#v}" > release-notes.md
+
+      - name: 创建 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            release/*.zip \
+            --title "书签体检 $GITHUB_REF_NAME" \
+            --notes-file release-notes.md
